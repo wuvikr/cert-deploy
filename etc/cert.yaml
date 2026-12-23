@@ -1,0 +1,45 @@
+# 阿里云账号信息
+# region 必须写完整的地域 ID(如 cn-shanghai),工具不做任何补全
+# WAF 的地域不跟这里走:中国内地实例固定查 cn-hangzhou,非中国内地固定查 ap-southeast-1
+# access_key_id / access_key_secret 留空时,工具会依次读取环境变量
+# ALIBABA_CLOUD_ACCESS_KEY_ID / ALIBABA_CLOUD_ACCESS_KEY_SECRET,再回退到 ECS 实例 RAM 角色
+aliyun:
+  region: cn-shanghai
+  access_key_id: ""
+  access_key_secret: ""
+  security_token: ""
+
+# 本地证书文件(certcloud 下载后解压得到的文件)
+# 工具会按这里的域名自动去阿里云反查需要替换的资源,不需要手写 targets
+certificate:
+  name: "*.smartee.cn"
+  cert_file: "/Users/wuvikr/Downloads/out/cert.pem"
+  key_file: "/Users/wuvikr/Downloads/out/privkey-pkcs1.pem"
+  # 中间证书链,没有可以留空
+  chain_file: "/Users/wuvikr/Downloads/out/chain.pem"
+
+# 单个目标下发的超时时间(秒)
+timeout_seconds: 60
+
+# 下发后回查确认证书生效:最长等待时间与轮询间隔(秒)
+# 证书下发到真正生效有延迟,跨境资源更慢,窗口太短容易误判为失败
+verify_timeout_seconds: 90
+verify_interval_seconds: 3
+
+# 日志配置
+log:
+  level: info        # debug | info | warn | error
+  format: console    # console | json
+  caller: false      # 是否输出调用位置
+
+# 常用命令:
+#   go run main.go match                                    # 只读:列出待替换资源
+#   go run main.go apply                                    # 匹配后手动选择要替换哪些
+#   go run main.go apply --targets oss:<bucket>:<域名>        # 候选里只保留指定目标,再手动选择
+
+
+# CLB 与 NLB 的实例和监听不带域名字段,无法按域名反查,需要单独写 targets:
+#
+targets:
+  # - type: nlb
+  #   listener_id: lbl-xxxxxxxx

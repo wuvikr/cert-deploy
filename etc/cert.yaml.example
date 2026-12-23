@@ -1,0 +1,83 @@
+# 阿里云账号信息
+# region 必须写完整的地域 ID(如 cn-shanghai),工具不做任何补全
+# WAF 的地域不跟这里走:中国内地实例固定查 cn-hangzhou,非中国内地固定查 ap-southeast-1
+# access_key_id / access_key_secret 留空时,工具会依次读取环境变量
+# ALIBABA_CLOUD_ACCESS_KEY_ID / ALIBABA_CLOUD_ACCESS_KEY_SECRET,再回退到 ECS 实例 RAM 角色
+aliyun:
+  region: cn-hangzhou
+  access_key_id: ""
+  access_key_secret: ""
+  security_token: ""
+
+# 本地证书文件(certcloud 下载后解压得到的文件)
+# 相对路径以配置文件所在目录为基准
+certificate:
+  name: www.example.com
+  cert_file: ./certs/www.example.com.pem
+  key_file: ./certs/www.example.com.key
+  # 中间证书链,没有可以留空
+  chain_file: ""
+
+# 单个目标下发的超时时间(秒)
+timeout_seconds: 60
+
+# 下发后回查确认证书生效:最长等待时间与轮询间隔(秒)
+# 证书下发到真正生效有延迟,跨境资源更慢,窗口太短容易误判为失败
+verify_timeout_seconds: 90
+verify_interval_seconds: 3
+
+# 日志配置
+log:
+  level: info        # debug | info | warn | error
+  format: console    # console | json
+  caller: false      # 是否输出调用位置
+
+# targets 可以整个留空:工具会按证书里的域名自动去阿里云反查需要替换的资源
+#
+#   ./cert-deploy match                                     # 只读:列出待替换的资源
+#   ./cert-deploy apply                                     # 匹配后手动选择
+#   ./cert-deploy apply --targets oss:<bucket>:<域名>         # 候选里只保留指定目标,再手动选择
+#
+# CLB 与 NLB 的实例和监听不带域名字段,无法按域名反查,需要在这里显式指定:
+#
+# targets:
+#   - type: clb
+#     load_balancer_id: lb-xxxxxxxx
+#     listener_port: 443
+#     region: cn-shanghai
+#     # domain_extension_id: de-xxxxxxxx  # 只更新该扩展域名的证书,不写则更新监听默认证书
+#     # cleanup_old: true
+#   - type: nlb
+#     listener_id: lbl-xxxxxxxx
+#     region: cn-shanghai
+#
+# 其他字段说明(按需放开):
+#
+#   - type: cdn
+#     domain: www.example.com
+#     # ssl_protocol: on
+#     # cdn_cert_id: 8089870        # 直接引用 CDN 已有证书
+#
+#   - type: waf
+#     instance_id: waf_v2_public_cn-xxxxxxxx
+#     domain: www.example.com
+#     region: cn-hangzhou
+#     # tls_version: tlsv1.2
+#
+#   - type: oss
+#     bucket: my-bucket
+#     domain: static.example.com
+#     # endpoint: oss-cn-shanghai.aliyuncs.com
+#
+#   - type: alb
+#     listener_id: lbl-xxxxxxxx
+#     region: cn-hangzhou
+#     # cert_id: "123157******"     # 指定后不再自动上传到证书中心
+#
+# 某个目标要用另一张证书时,在目标里单独配置:
+#
+#   - type: cdn
+#     domain: api.example.com
+#     certificate:
+#       cert_file: ./certs/api.example.com.pem
+#       key_file: ./certs/api.example.com.key
